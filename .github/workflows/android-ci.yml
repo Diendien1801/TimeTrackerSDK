@@ -1,0 +1,46 @@
+name: Android CI
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+
+jobs:
+  build:
+    name: Build & Test SDK
+    runs-on: ubuntu-latest
+
+    steps:
+      # 1️⃣ Checkout code
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      # 2️⃣ Cài đặt Java (dùng JDK 17)
+      - name: Setup JDK
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      # 3️⃣ Cache Gradle để build nhanh hơn
+      - name: Cache Gradle
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: ${{ runner.os }}-gradle-${{ hashFiles('**/*.gradle*', '**/gradle-wrapper.properties') }}
+          restore-keys: |
+            ${{ runner.os }}-gradle
+
+      # 4️⃣ Build project (bao gồm cả SDK & app)
+      - name: Build with Gradle
+        run: ./gradlew build
+
+        # 5️⃣ Chạy Unit Test của module timetracker
+        # Nếu bạn chỉ muốn test module SDK thôi:
+        # run: ./gradlew :timetracker:test
+
+      - name: Run Unit Tests
+        run: ./gradlew test
